@@ -227,6 +227,22 @@ class EmbeddingIndex:
         os.replace(tmp, self.cache_path)
 
 
+
+def default_corpus_dir() -> Optional[str]:
+    """The canon directory a command reads when none is named.
+
+    ``$CBRA_CORPUS_DIR`` first; then ``./canon``, the current canon the
+    repository carries (Corpus Index v5 and the files it lists); then
+    ``./corpus``, the July 2026 set retained as historical material.
+    """
+    env = os.environ.get("CBRA_CORPUS_DIR")
+    if env:
+        return env
+    for name in ("canon", "corpus"):
+        if os.path.isdir(name):
+            return name
+    return None
+
 class Corpus:
     def __init__(self, directory: str, embedder: Optional[Embedder] = None,
                  cache_dir: Optional[str] = None, similarity_floor: float = SIMILARITY_FLOOR) -> None:
@@ -339,7 +355,10 @@ class Corpus:
     # -- similarity --------------------------------------------------------
 
     def _selectable(self, s: Section) -> bool:
-        return not s.heading.lower().startswith("changes from")
+        # Version history, the status of the set, and revision notes record
+        # the canon's own history; they define nothing and are never drawn.
+        h = s.heading.lower()
+        return not (h.startswith("changes from") or h.startswith("status of this") or h.startswith("revision of"))
 
     def _candidate_by_similarity(self, s: Section) -> bool:
         """Similarity ranks whole sections, so the file-title sections and the

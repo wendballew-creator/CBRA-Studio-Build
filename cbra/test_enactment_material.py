@@ -11,7 +11,10 @@ REPO = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CORPUS = os.path.join(REPO, "corpus")
 
 
-NOVEMBER = os.path.join(REPO, ".cbra-runtime", "canon")
+# The current canon: committed under canon/ since December 2026; an
+# uncommitted local copy under .cbra-runtime/canon/ is used if canon/ is absent.
+NOVEMBER = next((p for p in (os.path.join(REPO, "canon"), os.path.join(REPO, ".cbra-runtime", "canon"))
+                 if os.path.isdir(p)), os.path.join(REPO, "canon"))
 
 # The selection test set. Each case names a question, the passages that must
 # be selected (file prefix, heading, whether the arrival named that heading
@@ -79,7 +82,7 @@ class SelectionCases(unittest.TestCase):
         self.assertGreater(len(corpus.terms), 25, "the glossary's entry headings are the term set")
         self._run(corpus)
 
-    @unittest.skipUnless(os.path.isdir(NOVEMBER), "the November canon is not in the repository")
+    @unittest.skipUnless(os.path.isdir(NOVEMBER), "the current canon is not present")
     def test_november_canon(self):
         self._run(Corpus(NOVEMBER))
 
@@ -168,8 +171,8 @@ class SimilarityTests(unittest.TestCase):
                 {"kind": "apparatus", "label": "app", "basis": h, "apparatus": APP},
                 {"kind": "arrangement", "label": "arr", "basis": h, "apparatus": APP,
                  "payload": {"role": "enacted", "sequence": ["explain"], "scale": "minimal", "distribution": "apparatus"}},
-            ], draft={"text": "In CBRA, boundaries are enacted by cuts and stay revisable.", "enacts": ["arr"], "reopen_conditions": []},
-               claims=[], variation_possible=False, variation_constraint="a definition")
+            ], draft={"text": "Boundaries are enacted by cuts and stay revisable.", "enacts": ["arr"], "reopen_conditions": []},
+               variation_possible=False, variation_constraint="a definition")
 
         runtime = Runtime(ScriptedProposer([grounds_arrival], baselines=[BASELINE_FIELDS]), material=corpus)
         r = runtime.turn(question)
@@ -192,7 +195,7 @@ class MaterialTests(unittest.TestCase):
                 {"kind": "arrangement", "label": "arr", "basis": h, "apparatus": APP,
                  "payload": {"role": "enacted", "sequence": ["explain"], "scale": "minimal", "distribution": "apparatus"}},
             ], draft={"text": "Intra-action is Barad's term for relations that make their relata.", "enacts": ["arr"], "reopen_conditions": []},
-               claims=[], variation_possible=False, variation_constraint="a definition")
+               variation_possible=False, variation_constraint="a definition")
 
         def grounds_material(ctx):
             p = ignores_material(ctx)
@@ -239,7 +242,7 @@ class MaterialTests(unittest.TestCase):
                 {"kind": "arrangement", "label": "arr", "basis": [], "apparatus": APP,
                  "payload": {"role": "enacted", "sequence": ["explain"], "scale": "minimal", "distribution": "apparatus"}},
             ], draft={"text": "Boundaries are enacted by agential cuts within intra-action.", "enacts": ["arr"], "reopen_conditions": []},
-               claims=[], variation_possible=False, variation_constraint="a definition")
+               variation_possible=False, variation_constraint="a definition")
 
         def uses_the_drawn_material(ctx):
             headings = [(m["heading"], m["consequential"]) for m in ctx.material]
@@ -254,8 +257,8 @@ class MaterialTests(unittest.TestCase):
                  "relata": ["agential cut as the canon defines it"]},
                 {"kind": "arrangement", "label": "arr", "basis": h, "apparatus": APP,
                  "payload": {"role": "enacted", "sequence": ["explain"], "scale": "minimal", "distribution": "apparatus"}},
-            ], draft={"text": "In CBRA, boundaries are not found but enacted: an agential cut within intra-action marks what counts as a thing and what stays unmarked, and that cut stays revisable.", "enacts": ["arr", "boundaries_as_cut"], "reopen_conditions": []},
-               claims=[], variation_possible=False, variation_constraint="a definition")
+            ], draft={"text": "Boundaries are enacted: an agential cut within intra-action marks what counts as a thing and what stays unmarked, and that cut stays revisable.", "enacts": ["arr", "boundaries_as_cut"], "reopen_conditions": []},
+               variation_possible=False, variation_constraint="a definition")
 
         runtime = Runtime(ScriptedProposer([names_terms_but_leaves_arrival_aside, uses_the_drawn_material],
                                            baselines=[BASELINE_FIELDS]), material=corpus)
