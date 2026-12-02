@@ -227,6 +227,22 @@ class EmbeddingIndex:
         os.replace(tmp, self.cache_path)
 
 
+
+def default_corpus_dir() -> Optional[str]:
+    """The canon directory a command reads when none is named.
+
+    ``$CBRA_CORPUS_DIR`` first; then ``./canon``, the current canon the
+    repository carries (Corpus Index v5 and the files it lists); then
+    ``./corpus``, the July 2026 set retained as historical material.
+    """
+    env = os.environ.get("CBRA_CORPUS_DIR")
+    if env:
+        return env
+    for name in ("canon", "corpus"):
+        if os.path.isdir(name):
+            return name
+    return None
+
 class Corpus:
     def __init__(self, directory: str, embedder: Optional[Embedder] = None,
                  cache_dir: Optional[str] = None, similarity_floor: float = SIMILARITY_FLOOR) -> None:
