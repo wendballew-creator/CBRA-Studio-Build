@@ -34,7 +34,7 @@ from typing import Any, Dict, List, Optional, Sequence
 
 from .graph import Configuration
 from .ledger import account as ledger_account, describe as describe_ledger
-from .material import Corpus
+from .material import Corpus, default_corpus_dir
 from .persistence import JsonStore
 from .probes import code_version
 from .proposer import Proposer
@@ -657,7 +657,7 @@ def main(argv=None) -> int:
                    help="directory that receives one dated run directory per run")
     r.add_argument("--model", default=None)
     r.add_argument("--max-rounds", type=int, default=3)
-    r.add_argument("--corpus-dir", default=os.environ.get("CBRA_CORPUS_DIR") or ("corpus" if os.path.isdir("corpus") else None))
+    r.add_argument("--corpus-dir", default=default_corpus_dir())
     r.add_argument("--embedding-model", default=os.environ.get("CBRA_EMBEDDING_MODEL", "text-embedding-3-small"))
     r.add_argument("--embedding-cache", default=os.path.join(".cbra-runtime", "embeddings"))
     r.add_argument("--report", default=None, help="also write the report to this path")
@@ -668,12 +668,12 @@ def main(argv=None) -> int:
                    help="an existing run directory to continue: its other probes' records are kept (default: a new dated directory under --out)")
     p = sub.add_parser("report", help="write the report for a finished run")
     p.add_argument("run_dir")
-    p.add_argument("--corpus-dir", default=os.environ.get("CBRA_CORPUS_DIR") or ("corpus" if os.path.isdir("corpus") else None))
+    p.add_argument("--corpus-dir", default=default_corpus_dir())
     p.add_argument("--out", default=None)
     c = sub.add_parser("compare", help="place two runs of the set side by side")
     c.add_argument("run_a")
     c.add_argument("run_b")
-    c.add_argument("--corpus-dir", default=os.environ.get("CBRA_CORPUS_DIR") or ("corpus" if os.path.isdir("corpus") else None))
+    c.add_argument("--corpus-dir", default=default_corpus_dir())
     c.add_argument("--out", default=None)
     args = parser.parse_args(argv)
 

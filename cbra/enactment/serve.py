@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import os
 import sys
+from .material import default_corpus_dir
 
 
 def main(argv=None) -> int:
@@ -20,8 +21,8 @@ def main(argv=None) -> int:
     parser.add_argument("--model", default=None)
     parser.add_argument("--store-dir", default=os.path.join(".cbra-runtime", "sessions"))
     parser.add_argument("--max-rounds", type=int, default=3)
-    parser.add_argument("--corpus-dir", default=os.environ.get("CBRA_CORPUS_DIR") or ("corpus" if os.path.isdir("corpus") else None),
-                        help="directory holding the canon files and their corpus index (default: $CBRA_CORPUS_DIR or ./corpus)")
+    parser.add_argument("--corpus-dir", default=default_corpus_dir(),
+                        help="directory holding the canon files and their corpus index (default: $CBRA_CORPUS_DIR, else ./canon, else ./corpus)")
     parser.add_argument("--embedding-model", default=os.environ.get("CBRA_EMBEDDING_MODEL", "text-embedding-3-small"),
                         help="embedding model for the similarity pass over the canon; 'none' disables it")
     parser.add_argument("--embedding-cache", default=os.path.join(".cbra-runtime", "embeddings"),
